@@ -79,6 +79,12 @@ Yes. In the block editor, put the shortcode in a Shortcode block. In the Classic
 
 No. The PDF is loaded straight from its URL by the visitor's browser. The plugin makes no HTTP requests, even to look up file sizes.
 
+== Screenshots ==
+
+1. A PDF embedded with `[plain_pdf]`, shown in the browser's own PDF viewer, with the download link under it.
+2. A shortcode that points to a non-PDF file shows nothing to visitors. Editors see this notice instead, so they can fix the page.
+3. In the Classic Editor, adding a PDF from the Media Library inserts a `[plain_pdf]` shortcode.
+
 == Changelog ==
 
 = 1.0.0 =
