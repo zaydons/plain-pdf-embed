@@ -1,0 +1,133 @@
+# Plain PDF Embed
+
+A bare-bones WordPress plugin that shows PDFs with the browser's built-in viewer, with a download link under them. It is also a drop-in replacement for the abandoned [Google Doc Embedder](https://wordpress.org/plugins/google-document-embedder/) (GDE) 2.6.4 for PDF files. Existing `[gview]` shortcodes keep working, without Google's viewer.
+
+- `[plain_pdf file="…" width="100%" height="500px" save="1"]`, plus `[gview]` as an alias.
+- PDF only. Any other file type renders nothing for visitors and a short notice for editors.
+- No settings, options, database tables, JavaScript, tracking or remote requests.
+- Classic Editor: adding a PDF from the Media Library inserts `[plain_pdf file="…"]`.
+- PHP 8.1–8.5, WordPress 6.4 and later.
+
+The user-facing documentation is [`readme.txt`](readme.txt), which is the WordPress.org directory page.
+
+Plain PDF Embed is a clean rewrite. Compatibility follows GDE 2.6.4 by Kevin Davis and Dan Lester (GPLv2).
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `plain-pdf-embed.php` | The whole plugin |
+| `readme.txt` | WordPress.org readme |
+| `assets/` | WordPress.org directory banner and icon. **They are placeholders and still need artwork** (see below) |
+| `.distignore` | Files left out of the release zip and the SVN deploy |
+| `bin/build.sh` | Builds `build/plain-pdf-embed/` and `dist/plain-pdf-embed.zip` |
+| `tests/` | End-to-end tests against a local wp-env site |
+| `.github/workflows/ci.yml` | `php -l` on PHP 8.1–8.5, PHPCS, and a build artifact |
+| `.github/workflows/deploy.yml` | Deploys tags to WordPress.org SVN |
+
+## Development setup
+
+You need PHP 8.1+, Composer, Node.js 20+, and Docker (for the default wp-env runtime).
+
+```bash
+composer install
+```
+
+```bash
+npm install
+```
+
+Start the local site at http://localhost:8888 (user `admin`, password `password`):
+
+```bash
+npm run env:start
+```
+
+`.wp-env.json` maps the **built** plugin (`build/plain-pdf-embed`) into the site, so the site runs exactly what ships. After editing the plugin, run `npm run build` (the folder is updated in place). The config also installs Classic Editor and Plugin Check, and installs Google Doc Embedder 2.6.4 without activating it (GDE fatals if activated from WP-CLI, so the tests activate it from the Plugins screen).
+
+Without Docker, wp-env can use the PHP installed on your computer and SQLite: add `--runtime=php` to wp-env commands (`npx wp-env start --runtime=php`). WP-CLI then runs outside wp-env, for example `php wp-cli.phar --path="$(npx wp-env status --runtime=php --json | jq -r .installPath)/php" …`. The test script handles this for you.
+
+## Checks
+
+Coding standards (WordPress Coding Standards and PHPCompatibilityWP):
+
+```bash
+vendor/bin/phpcs
+```
+
+Syntax check:
+
+```bash
+composer lint
+```
+
+Plugin Check, on the built plugin in the running wp-env site:
+
+```bash
+npm run plugin-check
+```
+
+## Running the tests
+
+```bash
+npm test
+```
+
+Or, without Docker:
+
+```bash
+WP_ENV_RUNTIME=php tests/run-tests.sh
+```
+
+`tests/run-tests.sh` builds the plugin, starts wp-env, creates fixtures (five PDFs of different sizes and a `.doc` in the Media Library, a `[plain_pdf]` test page in block markup and a `[gview]` test page in classic markup), then runs three passes:
+
+1. **Classic Editor active**: front-end output for visitors and for an editor, `[gview]` and `[plain_pdf]` give identical output, the Media Library insert (driven in Chromium with Playwright) gives `[plain_pdf file="…"]` for a PDF and WordPress's normal link for a `.doc`.
+2. **Block editor** (Classic Editor inactive): the same front-end checks.
+3. **GDE 2.6.4 active alongside**: `[plain_pdf]` still works, `[gview]` is left to GDE, the admin notice shows, nothing fatal.
+
+Each pass logs every outbound request through `pre_http_request` (`tests/mu-plugins/`) and requires none while our shortcodes render. The run fails on any PHP notice, warning or deprecation from the plugin (WP_DEBUG is on). Fetched pages and logs are kept in `tests/output/`.
+
+Playwright must be installed where Node can `require('playwright')`, with Chromium.
+
+### Other PHP and WordPress versions
+
+`tests/php-shim/php` stands in for `php` and runs it in the official `php:<version>-cli` Docker image. With the PHP runtime, it runs the site and WP-CLI on that PHP version:
+
+```bash
+PHP_VERSION_UNDER_TEST=8.1 PATH="$PWD/tests/php-shim:$PATH" WP_ENV_RUNTIME=php tests/run-tests.sh
+```
+
+For another WordPress version, set `WP_ENV_CORE`. Destroy the site first when going to an older version:
+
+```bash
+npx wp-env destroy --runtime=php
+```
+
+```bash
+WP_ENV_CORE=https://wordpress.org/wordpress-6.4.15.zip PHP_VERSION_UNDER_TEST=8.1 PATH="$PWD/tests/php-shim:$PATH" WP_ENV_RUNTIME=php tests/run-tests.sh
+```
+
+## Release process
+
+1. Replace the placeholder images in `assets/` with real artwork: `banner-772x250.png`, `banner-1544x500.png`, `icon-128x128.png`, `icon-256x256.png` (PNG or JPG; an `icon.svg` also works). The deploy workflow refuses to run while any placeholder is still there. Optionally add `screenshot-1.png` etc. and a matching `== Screenshots ==` section in `readme.txt`.
+2. Bump the version in three places: the `Version:` header and `PLAINPDF_VERSION` in `plain-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out.
+3. Run `vendor/bin/phpcs`, `npm test` and `npm run plugin-check`.
+4. Merge to `main`, then tag the release with the bare version number. The deploy workflow only runs for tags like `1.2.3`.
+
+```bash
+git tag 1.0.0
+```
+
+```bash
+git push origin 1.0.0
+```
+
+5. `.github/workflows/deploy.yml` checks that the tag, `Version`, `PLAINPDF_VERSION` and `Stable tag` match, then uses [10up/action-wordpress-plugin-deploy](https://github.com/10up/action-wordpress-plugin-deploy) to commit to SVN `trunk`, create `tags/<version>`, sync `assets/`, and attach the zip to a GitHub release.
+
+The workflow needs two repository secrets (Settings > Secrets and variables > Actions): `SVN_USERNAME` (your WordPress.org username) and `SVN_PASSWORD` (the SVN password set on your WordPress.org profile). They are never stored in the repository.
+
+The first version must be submitted by hand at https://wordpress.org/plugins/developers/add/ by uploading `dist/plain-pdf-embed.zip` (`npm run build`). The deploy workflow can only be used once the plugin is approved and the SVN repository exists.
+
+## License
+
+GPLv2 or later.

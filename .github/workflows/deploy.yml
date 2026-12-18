@@ -1,0 +1,64 @@
+# Deploys a tagged release to the WordPress.org plugin SVN repository.
+#
+# Push a tag that matches the plugin's Version header and readme Stable tag,
+# for example: git tag 1.0.0 && git push origin 1.0.0
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SVN_USERNAME  your WordPress.org username
+#   SVN_PASSWORD  your WordPress.org SVN password (set on your WordPress.org profile)
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    name: Deploy tag to WordPress.org
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check tag, Version header and Stable tag match
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          HEADER=$(sed -n 's/^ \* Version: *//p' plain-pdf-embed.php | tr -d '[:space:]')
+          CONST=$(sed -n "s/^define( 'PLAINPDF_VERSION', '\(.*\)' );/\1/p" plain-pdf-embed.php)
+          STABLE=$(sed -n 's/^Stable tag: *//p' readme.txt | tr -d '[:space:]')
+          echo "tag=$TAG header=$HEADER constant=$CONST stable=$STABLE"
+          if [ "$TAG" != "$HEADER" ] || [ "$TAG" != "$CONST" ] || [ "$TAG" != "$STABLE" ]; then
+            echo "::error::Tag, plugin Version header, PLAINPDF_VERSION and readme Stable tag must all match."
+            exit 1
+          fi
+
+      - name: Refuse to deploy placeholder directory assets
+        run: |
+          if (cd assets && sha256sum --quiet -c ../.github/placeholder-assets.sha256 2>/dev/null); then
+            echo "::error::assets/ still holds the placeholder banner and icon images. Add real artwork first."
+            exit 1
+          fi
+          if (cd assets && sha256sum -c ../.github/placeholder-assets.sha256 2>/dev/null | grep -q ': OK$'); then
+            echo "::error::Some files in assets/ are still placeholders. Replace them, or delete them."
+            exit 1
+          fi
+
+      - name: Deploy to WordPress.org
+        id: deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          generate-zip: true
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: plain-pdf-embed
+          ASSETS_DIR: assets
+
+      - name: Attach the zip to a GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.deploy.outputs.zip-path }}

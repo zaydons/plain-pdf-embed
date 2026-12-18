@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Stand-in for `php` that runs the official php:<version>-cli Docker image, so the
+# wp-env PHP runtime and WP-CLI can run the tests on another PHP version:
+#
+#   PHP_VERSION_UNDER_TEST=8.1 PATH="$PWD/tests/php-shim:$PATH" WP_ENV_RUNTIME=php tests/run-tests.sh
+#
+# Uses host networking and mounts $HOME, the repo and the wp-env folder at the same paths.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+NAME=()
+# The long-running web server (php -S) gets a fixed name so a stale one can be removed.
+for arg in "$@"; do
+	if [ "$arg" = "-S" ]; then
+		docker rm -f plainpdf-php-server >/dev/null 2>&1 || true
+		NAME=(--name plainpdf-php-server)
+	fi
+done
+exec docker run --rm "${NAME[@]}" -i --network host --init \
+	-u "$(id -u):$(id -g)" \
+	-v "$HOME:$HOME" -v "$ROOT:$ROOT" -w "$PWD" \
+	-e HOME="$HOME" \
+	"php:${PHP_VERSION_UNDER_TEST:-8.5}-cli" php -d memory_limit=512M "$@"
