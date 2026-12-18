@@ -8,6 +8,7 @@
 /.wp-env.override.json
 /.editorconfig
 /assets
+/assets-src
 /bin
 /build
 /dist

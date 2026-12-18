@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Plain PDF Embed icon. Edit here, then run: node bin/render-assets.mjs -->
+  <rect width="256" height="256" fill="#0f4c5c"/>
+  <!-- Page with folded top-right corner -->
+  <path d="M68 36 H160 L196 72 V220 H68 Z" fill="#ffffff"/>
+  <path d="M160 36 V72 H196 Z" fill="#c9dde2"/>
+  <!-- Text lines -->
+  <rect x="88" y="62"  width="56" height="10" rx="5" fill="#9fbfc7"/>
+  <rect x="88" y="86"  width="88" height="10" rx="5" fill="#9fbfc7"/>
+  <rect x="88" y="110" width="88" height="10" rx="5" fill="#9fbfc7"/>
+  <rect x="88" y="134" width="64" height="10" rx="5" fill="#9fbfc7"/>
+  <!-- PDF tag -->
+  <rect x="44" y="160" width="124" height="52" rx="8" fill="#e36414"/>
+  <text x="106" y="198" text-anchor="middle" font-family="Inter" font-weight="800" font-size="38" letter-spacing="1" fill="#ffffff">PDF</text>
+</svg>

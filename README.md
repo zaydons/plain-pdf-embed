@@ -18,7 +18,9 @@ Plain PDF Embed is a clean rewrite. Compatibility follows GDE 2.6.4 by Kevin Dav
 | --- | --- |
 | `plain-pdf-embed.php` | The whole plugin |
 | `readme.txt` | WordPress.org readme |
-| `assets/` | WordPress.org directory banner and icon. **They are placeholders and still need artwork** (see below) |
+| `assets/` | WordPress.org directory banner and icon (rendered PNGs) |
+| `assets-src/` | Editable SVG sources for the banner and icon |
+| `bin/render-assets.mjs` | Renders `assets-src/*.svg` to the PNGs in `assets/` |
 | `.distignore` | Files left out of the release zip and the SVN deploy |
 | `bin/build.sh` | Builds `build/plain-pdf-embed/` and `dist/plain-pdf-embed.zip` |
 | `tests/` | End-to-end tests against a local wp-env site |
@@ -109,7 +111,7 @@ WP_ENV_CORE=https://wordpress.org/wordpress-6.4.15.zip PHP_VERSION_UNDER_TEST=8.
 
 ## Release process
 
-1. Replace the placeholder images in `assets/` with real artwork: `banner-772x250.png`, `banner-1544x500.png`, `icon-128x128.png`, `icon-256x256.png` (PNG or JPG; an `icon.svg` also works). The deploy workflow refuses to run while any placeholder is still there. Optionally add `screenshot-1.png` etc. and a matching `== Screenshots ==` section in `readme.txt`.
+1. If you changed the artwork, edit `assets-src/banner.svg` or `assets-src/icon.svg` and run `node bin/render-assets.mjs` to rebuild `banner-772x250.png`, `banner-1544x500.png`, `icon-128x128.png` and `icon-256x256.png`. It needs Playwright with Chromium and the Inter and JetBrains Mono fonts. The deploy workflow refuses to run if any of the original placeholder images come back. Optionally add `screenshot-1.png` etc. and a matching `== Screenshots ==` section in `readme.txt`.
 2. Bump the version in three places: the `Version:` header and `PLAINPDF_VERSION` in `plain-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out.
 3. Run `vendor/bin/phpcs`, `npm test` and `npm run plugin-check`.
 4. Merge to `main`, then tag the release with the bare version number. The deploy workflow only runs for tags like `1.2.3`.
