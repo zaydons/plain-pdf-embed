@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       Plain PDF Embed
- * Plugin URI:        https://wordpress.org/plugins/plain-pdf-embed/
+ * Plugin Name:       Plainleaf PDF Embed
+ * Plugin URI:        https://wordpress.org/plugins/plainleaf-pdf-embed/
  * Description:       Bare-bones PDF embeds using the browser's built-in PDF viewer, with a download link. No external services. Drop-in replacement for Google Doc Embedder's [gview] shortcode for PDF files.
  * Version:           1.0.0
  * Requires at least: 6.4
@@ -10,13 +10,13 @@
  * Author URI:        https://profiles.wordpress.org/zaydons/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       plain-pdf-embed
+ * Text Domain:       plainleaf-pdf-embed
  *
- * @package PlainPdfEmbed
+ * @package PlainleafPdfEmbed
  */
 
 /*
- * Plain PDF Embed is a clean rewrite. It keeps the [gview] shortcode and the
+ * Plainleaf PDF Embed is a clean rewrite. It keeps the [gview] shortcode and the
  * Media Library insert behavior of Google Doc Embedder 2.6.4 for PDF files,
  * whose original authors were Kevin Davis and Dan Lester (GPLv2). The width and
  * height sanitizing, relative path handling and download link size format follow
@@ -36,20 +36,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PLAINPDF_VERSION', '1.0.0' );
-define( 'PLAINPDF_DEFAULT_WIDTH', '100%' );
-define( 'PLAINPDF_DEFAULT_HEIGHT', '500px' );
+define( 'PLAINLEAF_VERSION', '1.0.0' );
+define( 'PLAINLEAF_DEFAULT_WIDTH', '100%' );
+define( 'PLAINLEAF_DEFAULT_HEIGHT', '500px' );
 
-add_action( 'init', 'plainpdf_register_shortcodes' );
-add_filter( 'media_send_to_editor', 'plainpdf_media_insert', 20, 3 );
-add_action( 'admin_notices', 'plainpdf_gde_notice' );
+add_action( 'init', 'plainleaf_register_shortcodes' );
+add_filter( 'media_send_to_editor', 'plainleaf_media_insert', 20, 3 );
+add_action( 'admin_notices', 'plainleaf_gde_notice' );
 
 /**
  * Whether Google Doc Embedder is active (it defines gde_do_shortcode on load).
  *
  * @return bool
  */
-function plainpdf_gde_active() {
+function plainleaf_gde_active() {
 	return function_exists( 'gde_do_shortcode' );
 }
 
@@ -58,11 +58,11 @@ function plainpdf_gde_active() {
  *
  * @return void
  */
-function plainpdf_register_shortcodes() {
-	add_shortcode( 'plain_pdf', 'plainpdf_shortcode' );
+function plainleaf_register_shortcodes() {
+	add_shortcode( 'plain_pdf', 'plainleaf_shortcode' );
 
-	if ( ! plainpdf_gde_active() && ! shortcode_exists( 'gview' ) ) {
-		add_shortcode( 'gview', 'plainpdf_shortcode' );
+	if ( ! plainleaf_gde_active() && ! shortcode_exists( 'gview' ) ) {
+		add_shortcode( 'gview', 'plainleaf_shortcode' );
 	}
 }
 
@@ -74,12 +74,12 @@ function plainpdf_register_shortcodes() {
  * @param string       $tag     Shortcode tag used.
  * @return string HTML.
  */
-function plainpdf_shortcode( $atts, $content = null, $tag = 'plain_pdf' ) {
+function plainleaf_shortcode( $atts, $content = null, $tag = 'plain_pdf' ) {
 	$atts = shortcode_atts(
 		array(
 			'file'    => '',
-			'width'   => PLAINPDF_DEFAULT_WIDTH,
-			'height'  => PLAINPDF_DEFAULT_HEIGHT,
+			'width'   => PLAINLEAF_DEFAULT_WIDTH,
+			'height'  => PLAINLEAF_DEFAULT_HEIGHT,
 			'save'    => '1',
 			'profile' => '', // Accepted for [gview] compatibility and ignored.
 		),
@@ -90,25 +90,25 @@ function plainpdf_shortcode( $atts, $content = null, $tag = 'plain_pdf' ) {
 	$raw_file = trim( (string) $atts['file'] );
 
 	if ( '' === $raw_file ) {
-		return plainpdf_editor_notice( __( 'No file was given. Add a file="..." attribute with the URL of a PDF.', 'plain-pdf-embed' ) );
+		return plainleaf_editor_notice( __( 'No file was given. Add a file="..." attribute with the URL of a PDF.', 'plainleaf-pdf-embed' ) );
 	}
 
-	$file = plainpdf_resolve_url( $raw_file );
+	$file = plainleaf_resolve_url( $raw_file );
 
-	if ( '' === $file || ! plainpdf_is_pdf_url( $file ) ) {
-		return plainpdf_editor_notice(
+	if ( '' === $file || ! plainleaf_is_pdf_url( $file ) ) {
+		return plainleaf_editor_notice(
 			sprintf(
 				/* translators: %s: the file attribute given in the shortcode. */
-				__( 'Only PDF files are supported, so this embed of %s is hidden from visitors. Link to the file instead, or convert it to PDF.', 'plain-pdf-embed' ),
+				__( 'Only PDF files are supported, so this embed of %s is hidden from visitors. Link to the file instead, or convert it to PDF.', 'plainleaf-pdf-embed' ),
 				$raw_file
 			)
 		);
 	}
 
-	$width  = plainpdf_sanitize_dim( $atts['width'] );
-	$height = plainpdf_sanitize_dim( $atts['height'] );
-	$width  = $width ? $width : PLAINPDF_DEFAULT_WIDTH;
-	$height = $height ? $height : PLAINPDF_DEFAULT_HEIGHT;
+	$width  = plainleaf_sanitize_dim( $atts['width'] );
+	$height = plainleaf_sanitize_dim( $atts['height'] );
+	$width  = $width ? $width : PLAINLEAF_DEFAULT_WIDTH;
+	$height = $height ? $height : PLAINLEAF_DEFAULT_HEIGHT;
 
 	// Any value but "0" shows the link, including GDE's old "all" and "users".
 	$show_link = ( '0' !== trim( (string) $atts['save'] ) );
@@ -119,26 +119,26 @@ function plainpdf_shortcode( $atts, $content = null, $tag = 'plain_pdf' ) {
 	// Open the viewer fitted to the frame width, unless the URL already has a fragment.
 	$src = ( false === strpos( $file, '#' ) ) ? $file . '#view=FitH' : $file;
 
-	$html  = '<div class="plain-pdf-embed">';
+	$html  = '<div class="plainleaf-pdf-embed">';
 	$html .= sprintf(
-		'<iframe class="plain-pdf-embed-frame" src="%1$s" title="%2$s" style="width:%3$s;height:%4$s;border:none;max-width:100%%;" loading="lazy"></iframe>',
+		'<iframe class="plainleaf-pdf-embed-frame" src="%1$s" title="%2$s" style="width:%3$s;height:%4$s;border:none;max-width:100%%;" loading="lazy"></iframe>',
 		esc_url( $src ),
 		/* translators: %s: PDF file name. */
-		esc_attr( sprintf( __( 'PDF: %s', 'plain-pdf-embed' ), $name ) ),
+		esc_attr( sprintf( __( 'PDF: %s', 'plainleaf-pdf-embed' ), $name ) ),
 		esc_attr( $width ),
 		esc_attr( $height )
 	);
 
 	if ( $show_link ) {
-		$size = plainpdf_local_file_size( $file );
+		$size = plainleaf_local_file_size( $file );
 		if ( $size > 0 ) {
 			/* translators: %s: file size, for example 574KB. */
-			$text = sprintf( __( 'Download (PDF, %s)', 'plain-pdf-embed' ), plainpdf_format_bytes( $size ) );
+			$text = sprintf( __( 'Download (PDF, %s)', 'plainleaf-pdf-embed' ), plainleaf_format_bytes( $size ) );
 		} else {
-			$text = __( 'Download (PDF)', 'plain-pdf-embed' );
+			$text = __( 'Download (PDF)', 'plainleaf-pdf-embed' );
 		}
 		$html .= sprintf(
-			'<p class="plain-pdf-embed-download"><a href="%1$s">%2$s</a></p>',
+			'<p class="plainleaf-pdf-embed-download"><a href="%1$s">%2$s</a></p>',
 			esc_url( $file ),
 			esc_html( $text )
 		);
@@ -158,7 +158,7 @@ function plainpdf_shortcode( $atts, $content = null, $tag = 'plain_pdf' ) {
  * @param string $file The file attribute.
  * @return string Absolute URL, or '' if it is not a usable http(s) URL.
  */
-function plainpdf_resolve_url( $file ) {
+function plainleaf_resolve_url( $file ) {
 	$file = trim( wp_specialchars_decode( $file, ENT_QUOTES ) );
 	$file = str_replace( ' ', '%20', $file );
 
@@ -169,7 +169,7 @@ function plainpdf_resolve_url( $file ) {
 	if ( 0 === strpos( $file, '//' ) ) {
 		$file = ( is_ssl() ? 'https:' : 'http:' ) . $file;
 	} elseif ( ! preg_match( '#^[a-z][a-z0-9+.\-]*:#i', $file ) ) {
-		$file = plainpdf_uploads_base_url() . ltrim( $file, '/' );
+		$file = plainleaf_uploads_base_url() . ltrim( $file, '/' );
 	}
 
 	$parts = wp_parse_url( $file );
@@ -188,7 +188,7 @@ function plainpdf_resolve_url( $file ) {
  *
  * @return string
  */
-function plainpdf_uploads_base_url() {
+function plainleaf_uploads_base_url() {
 	$base = get_option( 'upload_url_path' );
 	if ( ! $base ) {
 		$uploads = wp_get_upload_dir();
@@ -203,7 +203,7 @@ function plainpdf_uploads_base_url() {
  * @param string $url URL.
  * @return bool
  */
-function plainpdf_is_pdf_url( $url ) {
+function plainleaf_is_pdf_url( $url ) {
 	$path = wp_parse_url( $url, PHP_URL_PATH );
 	return is_string( $path ) && (bool) preg_match( '/\.pdf$/i', $path );
 }
@@ -214,7 +214,7 @@ function plainpdf_is_pdf_url( $url ) {
  * @param mixed $dim Width or height from the shortcode.
  * @return string|false Sanitized value, or false if no digits remain.
  */
-function plainpdf_sanitize_dim( $dim ) {
+function plainleaf_sanitize_dim( $dim ) {
 	$dim = str_replace( ' ', '', trim( (string) $dim ) );
 
 	if ( false === strpos( $dim, '%' ) ) {
@@ -241,7 +241,7 @@ function plainpdf_sanitize_dim( $dim ) {
  * @param string $url Absolute file URL.
  * @return int Size in bytes, or 0 if unknown.
  */
-function plainpdf_local_file_size( $url ) {
+function plainleaf_local_file_size( $url ) {
 	$url  = strtok( $url, '?#' );
 	$path = '';
 
@@ -251,7 +251,7 @@ function plainpdf_local_file_size( $url ) {
 	}
 
 	if ( ! $path ) {
-		$path = plainpdf_uploads_path_for_url( $url );
+		$path = plainleaf_uploads_path_for_url( $url );
 	}
 
 	if ( $path && is_file( $path ) && is_readable( $path ) ) {
@@ -268,7 +268,7 @@ function plainpdf_local_file_size( $url ) {
  * @param string $url Absolute file URL without query string.
  * @return string Path inside the uploads folder, or '' if the URL is not there.
  */
-function plainpdf_uploads_path_for_url( $url ) {
+function plainleaf_uploads_path_for_url( $url ) {
 	$uploads = wp_get_upload_dir();
 	if ( ! empty( $uploads['error'] ) ) {
 		return '';
@@ -302,7 +302,7 @@ function plainpdf_uploads_path_for_url( $url ) {
  * @param int $bytes Size in bytes.
  * @return string
  */
-function plainpdf_format_bytes( $bytes ) {
+function plainleaf_format_bytes( $bytes ) {
 	$units = array( 'B', 'KB', 'MB', 'GB', 'TB' );
 	$pow   = (int) min( floor( log( $bytes ) / log( 1024 ) ), count( $units ) - 1 );
 	$value = $bytes / pow( 1024, $pow );
@@ -320,16 +320,16 @@ function plainpdf_format_bytes( $bytes ) {
  * @param string $message Plain text message.
  * @return string HTML, or '' for users who cannot edit posts.
  */
-function plainpdf_editor_notice( $message ) {
+function plainleaf_editor_notice( $message ) {
 	if ( ! is_user_logged_in() || ! current_user_can( 'edit_posts' ) ) {
 		return '';
 	}
 
 	return sprintf(
-		'<p class="plain-pdf-embed-notice" style="border:1px dashed #b32d2e;padding:0.5em;"><strong>%1$s</strong> %2$s <em>%3$s</em></p>',
-		esc_html__( 'Plain PDF Embed:', 'plain-pdf-embed' ),
+		'<p class="plainleaf-pdf-embed-notice" style="border:1px dashed #b32d2e;padding:0.5em;"><strong>%1$s</strong> %2$s <em>%3$s</em></p>',
+		esc_html__( 'Plainleaf PDF Embed:', 'plainleaf-pdf-embed' ),
 		esc_html( $message ),
-		esc_html__( '(Only editors see this notice.)', 'plain-pdf-embed' )
+		esc_html__( '(Only editors see this notice.)', 'plainleaf-pdf-embed' )
 	);
 }
 
@@ -343,7 +343,7 @@ function plainpdf_editor_notice( $message ) {
  * @param array  $attachment Attachment data sent by the media modal.
  * @return string
  */
-function plainpdf_media_insert( $html, $id, $attachment ) {
+function plainleaf_media_insert( $html, $id, $attachment ) {
 	$url = '';
 	if ( is_array( $attachment ) && ! empty( $attachment['url'] ) ) {
 		$url = (string) $attachment['url'];
@@ -356,7 +356,7 @@ function plainpdf_media_insert( $html, $id, $attachment ) {
 	}
 
 	$url = esc_url_raw( $url, array( 'http', 'https' ) );
-	if ( '' === $url || ! plainpdf_is_pdf_url( $url ) ) {
+	if ( '' === $url || ! plainleaf_is_pdf_url( $url ) ) {
 		return $html;
 	}
 
@@ -371,14 +371,14 @@ function plainpdf_media_insert( $html, $id, $attachment ) {
  *
  * @return void
  */
-function plainpdf_gde_notice() {
-	if ( ! plainpdf_gde_active() || ! current_user_can( 'activate_plugins' ) ) {
+function plainleaf_gde_notice() {
+	if ( ! plainleaf_gde_active() || ! current_user_can( 'activate_plugins' ) ) {
 		return;
 	}
 
 	printf(
 		'<div class="notice notice-warning is-dismissible"><p><strong>%1$s</strong> %2$s</p></div>',
-		esc_html__( 'Plain PDF Embed:', 'plain-pdf-embed' ),
-		esc_html__( 'Google Doc Embedder is still active, so it keeps handling the [gview] shortcode through Google\'s viewer. Deactivate Google Doc Embedder to switch existing [gview] PDF embeds over to Plain PDF Embed. The [plain_pdf] shortcode works either way.', 'plain-pdf-embed' )
+		esc_html__( 'Plainleaf PDF Embed:', 'plainleaf-pdf-embed' ),
+		esc_html__( 'Google Doc Embedder is still active, so it keeps handling the [gview] shortcode through Google\'s viewer. Deactivate Google Doc Embedder to switch existing [gview] PDF embeds over to Plainleaf PDF Embed. The [plain_pdf] shortcode works either way.', 'plainleaf-pdf-embed' )
 	);
 }

@@ -3,19 +3,19 @@
  * Test helper for the local wp-env site only (never shipped): logs every outbound
  * HTTP request WordPress tries to make, and whether a shortcode was rendering.
  *
- * @package PlainPdfEmbed
+ * @package PlainleafPdfEmbed
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$GLOBALS['plainpdf_test_in_shortcode'] = '';
+$GLOBALS['plainleaf_test_in_shortcode'] = '';
 
 add_filter(
 	'pre_do_shortcode_tag',
 	static function ( $short, $tag ) {
-		$GLOBALS['plainpdf_test_in_shortcode'] = $tag;
+		$GLOBALS['plainleaf_test_in_shortcode'] = $tag;
 		return $short;
 	},
 	10,
@@ -25,7 +25,7 @@ add_filter(
 add_filter(
 	'do_shortcode_tag',
 	static function ( $output ) {
-		$GLOBALS['plainpdf_test_in_shortcode'] = '';
+		$GLOBALS['plainleaf_test_in_shortcode'] = '';
 		return $output;
 	}
 );
@@ -37,10 +37,10 @@ add_filter(
 			"%s\t%s\tshortcode=%s\t%s\n",
 			gmdate( 'c' ),
 			isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : 'cli',
-			'' === $GLOBALS['plainpdf_test_in_shortcode'] ? '-' : $GLOBALS['plainpdf_test_in_shortcode'],
+			'' === $GLOBALS['plainleaf_test_in_shortcode'] ? '-' : $GLOBALS['plainleaf_test_in_shortcode'],
 			$url
 		);
-		file_put_contents( WP_CONTENT_DIR . '/plainpdf-tests/output/http.log', $line, FILE_APPEND ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		file_put_contents( WP_CONTENT_DIR . '/plainleaf-tests/output/http.log', $line, FILE_APPEND ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 		return $pre;
 	},
 	1,

@@ -11,8 +11,8 @@ NAME=()
 # The long-running web server (php -S) gets a fixed name so a stale one can be removed.
 for arg in "$@"; do
 	if [ "$arg" = "-S" ]; then
-		docker rm -f plainpdf-php-server >/dev/null 2>&1 || true
-		NAME=(--name plainpdf-php-server)
+		docker rm -f plainleaf-php-server >/dev/null 2>&1 || true
+		NAME=(--name plainleaf-php-server)
 	fi
 done
 exec docker run --rm "${NAME[@]}" -i --network host --init \

@@ -1,5 +1,5 @@
 {
-	"name": "zaydons/plain-pdf-embed",
+	"name": "zaydons/plainleaf-pdf-embed",
 	"description": "Bare-bones PDF embeds with the browser's built-in viewer. Drop-in replacement for Google Doc Embedder's [gview] shortcode for PDFs.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",

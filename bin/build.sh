@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build the release folder and installable zip, leaving out everything in .distignore.
-# Output: build/plain-pdf-embed/ and dist/plain-pdf-embed.zip
+# Output: build/plainleaf-pdf-embed/ and dist/plainleaf-pdf-embed.zip
 set -euo pipefail
 
-SLUG="plain-pdf-embed"
+SLUG="plainleaf-pdf-embed"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 

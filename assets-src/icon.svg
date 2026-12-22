@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <!-- Plain PDF Embed icon. Edit here, then run: node bin/render-assets.mjs -->
+  <!-- Plainleaf PDF Embed icon. Edit here, then run: node bin/render-assets.mjs -->
   <rect width="256" height="256" fill="#0f4c5c"/>
   <!-- Page with folded top-right corner -->
   <path d="M68 36 H160 L196 72 V220 H68 Z" fill="#ffffff"/>

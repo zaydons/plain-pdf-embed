@@ -8,7 +8,7 @@
  *
  * Local test site only; not part of the plugin.
  *
- * @package PlainPdfEmbed
+ * @package PlainleafPdfEmbed
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -26,7 +26,7 @@ require_once ABSPATH . 'wp-admin/includes/media.php';
  * @param int    $bytes Approximate size wanted.
  * @return string PDF bytes.
  */
-function plainpdf_test_make_pdf( $label, $bytes ) {
+function plainleaf_test_make_pdf( $label, $bytes ) {
 	$text    = 'BT /F1 24 Tf 72 720 Td (' . $label . ') Tj ET';
 	$pad_len = max( 0, $bytes - 900 );
 	$padding = substr( str_repeat( hash( 'sha256', $label ), (int) ceil( $pad_len / 64 ) + 1 ), 0, $pad_len );
@@ -61,7 +61,7 @@ function plainpdf_test_make_pdf( $label, $bytes ) {
  * @param string $mime     MIME type.
  * @return int Attachment ID.
  */
-function plainpdf_test_add_attachment( $name, $contents, $mime ) {
+function plainleaf_test_add_attachment( $name, $contents, $mime ) {
 	$upload = wp_upload_bits( $name, null, $contents );
 	if ( ! empty( $upload['error'] ) ) {
 		WP_CLI::error( $upload['error'] );
@@ -74,119 +74,119 @@ function plainpdf_test_add_attachment( $name, $contents, $mime ) {
 		),
 		$upload['file']
 	);
-	update_post_meta( $id, '_plainpdf_test', 1 );
+	update_post_meta( $id, '_plainleaf_test', 1 );
 	return $id;
 }
 
 // Remove fixtures from an earlier run.
-$plainpdf_old = get_posts(
+$plainleaf_old = get_posts(
 	array(
 		'post_type'   => array( 'attachment', 'page', 'post' ),
 		'post_status' => 'any',
 		'numberposts' => -1,
-		'meta_key'    => '_plainpdf_test', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+		'meta_key'    => '_plainleaf_test', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 		'fields'      => 'ids',
 	)
 );
-foreach ( $plainpdf_old as $plainpdf_id ) {
-	wp_delete_post( $plainpdf_id, true );
+foreach ( $plainleaf_old as $plainleaf_id ) {
+	wp_delete_post( $plainleaf_id, true );
 }
 
 // Five PDFs of different sizes (one around 574KB, one over 1MB), and a .doc.
-$plainpdf_sizes = array( 3000, 587776, 1363148, 40960, 122880 );
-$plainpdf_pdfs  = array();
-foreach ( $plainpdf_sizes as $plainpdf_i => $plainpdf_size ) {
-	$plainpdf_n  = $plainpdf_i + 1;
-	$plainpdf_id = plainpdf_test_add_attachment( "plainpdf-test-{$plainpdf_n}.pdf", plainpdf_test_make_pdf( "Test PDF {$plainpdf_n}", $plainpdf_size ), 'application/pdf' );
+$plainleaf_sizes = array( 3000, 587776, 1363148, 40960, 122880 );
+$plainleaf_pdfs  = array();
+foreach ( $plainleaf_sizes as $plainleaf_i => $plainleaf_size ) {
+	$plainleaf_n  = $plainleaf_i + 1;
+	$plainleaf_id = plainleaf_test_add_attachment( "plainleaf-test-{$plainleaf_n}.pdf", plainleaf_test_make_pdf( "Test PDF {$plainleaf_n}", $plainleaf_size ), 'application/pdf' );
 
-	$plainpdf_pdfs[] = array(
-		'id'       => $plainpdf_id,
-		'url'      => wp_get_attachment_url( $plainpdf_id ),
-		'relative' => get_post_meta( $plainpdf_id, '_wp_attached_file', true ),
-		'size'     => filesize( get_attached_file( $plainpdf_id ) ),
+	$plainleaf_pdfs[] = array(
+		'id'       => $plainleaf_id,
+		'url'      => wp_get_attachment_url( $plainleaf_id ),
+		'relative' => get_post_meta( $plainleaf_id, '_wp_attached_file', true ),
+		'size'     => filesize( get_attached_file( $plainleaf_id ) ),
 	);
 }
-$plainpdf_doc_id = plainpdf_test_add_attachment( 'plainpdf-test.doc', "Not a PDF\n", 'application/msword' );
-$plainpdf_doc    = wp_get_attachment_url( $plainpdf_doc_id );
+$plainleaf_doc_id = plainleaf_test_add_attachment( 'plainleaf-test.doc', "Not a PDF\n", 'application/msword' );
+$plainleaf_doc    = wp_get_attachment_url( $plainleaf_doc_id );
 
-$plainpdf_external = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+$plainleaf_external = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
 
 // [plain_pdf] page, in block editor markup (Shortcode blocks).
-$plainpdf_plain_codes = array(
-	'p1'        => '[plain_pdf file="' . $plainpdf_pdfs[0]['url'] . '"]',
-	'p2'        => '[plain_pdf file="' . $plainpdf_pdfs[1]['url'] . '"]',
-	'p3_custom' => '[plain_pdf file="' . $plainpdf_pdfs[2]['url'] . '" save="0" width="640px" height="80%"]',
-	'external'  => '[plain_pdf file="' . $plainpdf_external . '"]',
-	'query'     => '[plain_pdf file="' . $plainpdf_pdfs[0]['url'] . '?ver=2&x=1"]',
-	'doc'       => '[plain_pdf file="' . $plainpdf_doc . '"]',
+$plainleaf_plain_codes = array(
+	'p1'        => '[plain_pdf file="' . $plainleaf_pdfs[0]['url'] . '"]',
+	'p2'        => '[plain_pdf file="' . $plainleaf_pdfs[1]['url'] . '"]',
+	'p3_custom' => '[plain_pdf file="' . $plainleaf_pdfs[2]['url'] . '" save="0" width="640px" height="80%"]',
+	'external'  => '[plain_pdf file="' . $plainleaf_external . '"]',
+	'query'     => '[plain_pdf file="' . $plainleaf_pdfs[0]['url'] . '?ver=2&x=1"]',
+	'doc'       => '[plain_pdf file="' . $plainleaf_doc . '"]',
 );
-$plainpdf_content     = '';
-foreach ( $plainpdf_plain_codes as $plainpdf_key => $plainpdf_code ) {
-	$plainpdf_content .= "<!-- wp:paragraph -->\n<p>CASE {$plainpdf_key}</p>\n<!-- /wp:paragraph -->\n\n";
-	$plainpdf_content .= "<!-- wp:shortcode -->\n{$plainpdf_code}\n<!-- /wp:shortcode -->\n\n";
+$plainleaf_content     = '';
+foreach ( $plainleaf_plain_codes as $plainleaf_key => $plainleaf_code ) {
+	$plainleaf_content .= "<!-- wp:paragraph -->\n<p>CASE {$plainleaf_key}</p>\n<!-- /wp:paragraph -->\n\n";
+	$plainleaf_content .= "<!-- wp:shortcode -->\n{$plainleaf_code}\n<!-- /wp:shortcode -->\n\n";
 }
-$plainpdf_plain_page = wp_insert_post(
+$plainleaf_plain_page = wp_insert_post(
 	array(
 		'post_type'    => 'page',
 		'post_status'  => 'publish',
 		'post_title'   => 'Plain PDF test',
 		'post_name'    => 'plain-pdf-test',
-		'post_content' => $plainpdf_content,
-		'meta_input'   => array( '_plainpdf_test' => 1 ),
+		'post_content' => $plainleaf_content,
+		'meta_input'   => array( '_plainleaf_test' => 1 ),
 	)
 );
 
 // Legacy [gview] page, in Classic Editor markup (plain text, wpautop).
-$plainpdf_gview_codes = array(
-	'g1'          => '[gview file="' . $plainpdf_pdfs[0]['url'] . '"]',
-	'g2_relative' => '[gview file="' . $plainpdf_pdfs[1]['relative'] . '"]',
-	'g3_profile'  => '[gview file="' . $plainpdf_pdfs[2]['url'] . '" profile="2"]',
-	'g4_users'    => '[gview file="' . $plainpdf_pdfs[3]['url'] . '" save="users"]',
-	'g5'          => '[gview file="' . $plainpdf_pdfs[4]['url'] . '" width="500" height="700px"]',
-	'doc'         => '[gview file="' . $plainpdf_doc . '"]',
+$plainleaf_gview_codes = array(
+	'g1'          => '[gview file="' . $plainleaf_pdfs[0]['url'] . '"]',
+	'g2_relative' => '[gview file="' . $plainleaf_pdfs[1]['relative'] . '"]',
+	'g3_profile'  => '[gview file="' . $plainleaf_pdfs[2]['url'] . '" profile="2"]',
+	'g4_users'    => '[gview file="' . $plainleaf_pdfs[3]['url'] . '" save="users"]',
+	'g5'          => '[gview file="' . $plainleaf_pdfs[4]['url'] . '" width="500" height="700px"]',
+	'doc'         => '[gview file="' . $plainleaf_doc . '"]',
 );
-$plainpdf_content     = '';
-foreach ( $plainpdf_gview_codes as $plainpdf_key => $plainpdf_code ) {
-	$plainpdf_content .= "CASE {$plainpdf_key}\n\n{$plainpdf_code}\n\n";
+$plainleaf_content     = '';
+foreach ( $plainleaf_gview_codes as $plainleaf_key => $plainleaf_code ) {
+	$plainleaf_content .= "CASE {$plainleaf_key}\n\n{$plainleaf_code}\n\n";
 }
-$plainpdf_gview_page = wp_insert_post(
+$plainleaf_gview_page = wp_insert_post(
 	array(
 		'post_type'    => 'page',
 		'post_status'  => 'publish',
 		'post_title'   => 'GView test',
 		'post_name'    => 'gview-test',
-		'post_content' => $plainpdf_content,
-		'meta_input'   => array( '_plainpdf_test' => 1 ),
+		'post_content' => $plainleaf_content,
+		'meta_input'   => array( '_plainleaf_test' => 1 ),
 	)
 );
 
 // Draft post used by the Classic Editor media insert test.
-$plainpdf_draft = wp_insert_post(
+$plainleaf_draft = wp_insert_post(
 	array(
 		'post_type'   => 'post',
 		'post_status' => 'draft',
 		'post_title'  => 'Media insert test',
-		'meta_input'  => array( '_plainpdf_test' => 1 ),
+		'meta_input'  => array( '_plainleaf_test' => 1 ),
 	)
 );
 
-$plainpdf_upload_dir = wp_get_upload_dir();
+$plainleaf_upload_dir = wp_get_upload_dir();
 
 echo wp_json_encode(
 	array(
 		'home'        => home_url( '/' ),
-		'uploads_url' => trailingslashit( $plainpdf_upload_dir['baseurl'] ),
-		'pdfs'        => $plainpdf_pdfs,
+		'uploads_url' => trailingslashit( $plainleaf_upload_dir['baseurl'] ),
+		'pdfs'        => $plainleaf_pdfs,
 		'doc'         => array(
-			'id'  => $plainpdf_doc_id,
-			'url' => $plainpdf_doc,
+			'id'  => $plainleaf_doc_id,
+			'url' => $plainleaf_doc,
 		),
-		'external'    => $plainpdf_external,
-		'plain_page'  => get_permalink( $plainpdf_plain_page ),
-		'gview_page'  => get_permalink( $plainpdf_gview_page ),
-		'plain_codes' => $plainpdf_plain_codes,
-		'gview_codes' => $plainpdf_gview_codes,
-		'draft_post'  => $plainpdf_draft,
+		'external'    => $plainleaf_external,
+		'plain_page'  => get_permalink( $plainleaf_plain_page ),
+		'gview_page'  => get_permalink( $plainleaf_gview_page ),
+		'plain_codes' => $plainleaf_plain_codes,
+		'gview_codes' => $plainleaf_gview_codes,
+		'draft_post'  => $plainleaf_draft,
 	),
 	JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 );

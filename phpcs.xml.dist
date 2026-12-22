@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<ruleset name="Plain PDF Embed">
-	<description>WordPress Coding Standards for Plain PDF Embed.</description>
+<ruleset name="Plainleaf PDF Embed">
+	<description>WordPress Coding Standards for Plainleaf PDF Embed.</description>
 
 	<file>.</file>
 	<exclude-pattern>/vendor/*</exclude-pattern>
@@ -20,14 +20,14 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="plain-pdf-embed"/>
+				<element value="plainleaf-pdf-embed"/>
 			</property>
 		</properties>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="plainpdf"/>
+				<element value="plainleaf"/>
 			</property>
 		</properties>
 	</rule>

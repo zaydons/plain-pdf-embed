@@ -47,5 +47,5 @@ jobs:
       - run: bin/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: plain-pdf-embed
-          path: dist/plain-pdf-embed.zip
+          name: plainleaf-pdf-embed
+          path: dist/plainleaf-pdf-embed.zip

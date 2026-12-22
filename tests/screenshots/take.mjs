@@ -45,7 +45,7 @@ if ( command === 'pdf' ) {
 	// 1. A visitor sees the PDF in the browser's viewer, with the download link.
 	await page.goto( state.embed_page );
 	await page.waitForTimeout( 3000 ); // Let the PDF viewer draw.
-	await shootBetween( 'screenshot-1.png', page.locator( 'h1' ).first(), page.locator( '.plain-pdf-embed-download' ) );
+	await shootBetween( 'screenshot-1.png', page.locator( 'h1' ).first(), page.locator( '.plainleaf-pdf-embed-download' ) );
 
 	// Log in for the editor views.
 	await page.goto( `${ base }/wp-login.php` );
@@ -55,7 +55,7 @@ if ( command === 'pdf' ) {
 
 	// 2. An editor sees a notice where a shortcode points at a non-PDF file.
 	await page.goto( state.notice_page );
-	await shootBetween( 'screenshot-2.png', page.locator( 'h1' ).first(), page.locator( '.plain-pdf-embed-notice' ) );
+	await shootBetween( 'screenshot-2.png', page.locator( 'h1' ).first(), page.locator( '.plainleaf-pdf-embed-notice' ) );
 
 	// 3. Classic Editor: adding the PDF from the Media Library inserts [plain_pdf].
 	await page.setViewportSize( { width: 1280, height: 760 } );
