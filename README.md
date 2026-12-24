@@ -1,4 +1,4 @@
-# Plainleaf PDF Embed
+# Zeeblefoon PDF Embed
 
 A bare-bones WordPress plugin that shows PDFs with the browser's built-in viewer, with a download link under them. It is also a drop-in replacement for the abandoned [Google Doc Embedder](https://wordpress.org/plugins/google-document-embedder/) (GDE) 2.6.4 for PDF files. Existing `[gview]` shortcodes keep working, without Google's viewer.
 
@@ -10,20 +10,20 @@ A bare-bones WordPress plugin that shows PDFs with the browser's built-in viewer
 
 The user-facing documentation is [`readme.txt`](readme.txt), which is the WordPress.org directory page.
 
-Plainleaf PDF Embed is a clean rewrite. Compatibility follows GDE 2.6.4 by Kevin Davis and Dan Lester (GPLv2).
+Zeeblefoon PDF Embed is a clean rewrite. Compatibility follows GDE 2.6.4 by Kevin Davis and Dan Lester (GPLv2).
 
 ## Repository layout
 
 | Path | What it is |
 | --- | --- |
-| `plainleaf-pdf-embed.php` | The whole plugin |
+| `zeeblefoon-pdf-embed.php` | The whole plugin |
 | `readme.txt` | WordPress.org readme |
 | `assets/` | WordPress.org directory banner and icon (rendered PNGs) |
 | `assets-src/` | Editable SVG sources for the banner and icon |
 | `bin/render-assets.mjs` | Renders `assets-src/*.svg` to the PNGs in `assets/` |
 | `bin/take-screenshots.sh` | Takes the directory screenshots from the local wp-env site |
 | `.distignore` | Files left out of the release zip and the SVN deploy |
-| `bin/build.sh` | Builds `build/plainleaf-pdf-embed/` and `dist/plainleaf-pdf-embed.zip` |
+| `bin/build.sh` | Builds `build/zeeblefoon-pdf-embed/` and `dist/zeeblefoon-pdf-embed.zip` |
 | `tests/` | End-to-end tests against a local wp-env site |
 | `.github/workflows/ci.yml` | `php -l` on PHP 8.1–8.5, PHPCS, and a build artifact |
 | `.github/workflows/deploy.yml` | Deploys tags to WordPress.org SVN |
@@ -46,7 +46,7 @@ Start the local site at http://localhost:8888 (user `admin`, password `password`
 npm run env:start
 ```
 
-`.wp-env.json` maps the **built** plugin (`build/plainleaf-pdf-embed`) into the site, so the site runs exactly what ships. After editing the plugin, run `npm run build` (the folder is updated in place). The config also installs Classic Editor and Plugin Check, and installs Google Doc Embedder 2.6.4 without activating it (GDE fatals if activated from WP-CLI, so the tests activate it from the Plugins screen).
+`.wp-env.json` maps the **built** plugin (`build/zeeblefoon-pdf-embed`) into the site, so the site runs exactly what ships. After editing the plugin, run `npm run build` (the folder is updated in place). The config also installs Classic Editor and Plugin Check, and installs Google Doc Embedder 2.6.4 without activating it (GDE fatals if activated from WP-CLI, so the tests activate it from the Plugins screen).
 
 Without Docker, wp-env can use the PHP installed on your computer and SQLite: add `--runtime=php` to wp-env commands (`npx wp-env start --runtime=php`). WP-CLI then runs outside wp-env, for example `php wp-cli.phar --path="$(npx wp-env status --runtime=php --json | jq -r .installPath)/php" …`. The test script handles this for you.
 
@@ -113,7 +113,7 @@ WP_ENV_CORE=https://wordpress.org/wordpress-6.4.15.zip PHP_VERSION_UNDER_TEST=8.
 ## Release process
 
 1. If you changed the artwork, edit `assets-src/banner.svg` or `assets-src/icon.svg` and run `node bin/render-assets.mjs` to rebuild `banner-772x250.png`, `banner-1544x500.png`, `icon-128x128.png` and `icon-256x256.png`. It needs Playwright with Chromium and the Inter and JetBrains Mono fonts. The deploy workflow refuses to run if any of the original placeholder images come back. To update the directory screenshots (`assets/screenshot-1.png` to `-3.png`, captioned in the `== Screenshots ==` section of `readme.txt`), run `bin/take-screenshots.sh` (or `WP_ENV_RUNTIME=php bin/take-screenshots.sh`). It builds a sample PDF, creates demo pages in the local wp-env site, and captures them with Chromium's built-in PDF viewer.
-2. Bump the version in three places: the `Version:` header and `PLAINLEAF_VERSION` in `plainleaf-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out.
+2. Bump the version in three places: the `Version:` header and `ZEEBLEFOON_VERSION` in `zeeblefoon-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out.
 3. Run `vendor/bin/phpcs`, `npm test` and `npm run plugin-check`.
 4. Merge to `main`, then tag the release with the bare version number. The deploy workflow only runs for tags like `1.2.3`.
 
@@ -125,11 +125,11 @@ git tag 1.0.0
 git push origin 1.0.0
 ```
 
-5. `.github/workflows/deploy.yml` checks that the tag, `Version`, `PLAINLEAF_VERSION` and `Stable tag` match, then uses [10up/action-wordpress-plugin-deploy](https://github.com/10up/action-wordpress-plugin-deploy) to commit to SVN `trunk`, create `tags/<version>`, sync `assets/`, and attach the zip to a GitHub release.
+5. `.github/workflows/deploy.yml` checks that the tag, `Version`, `ZEEBLEFOON_VERSION` and `Stable tag` match, then uses [10up/action-wordpress-plugin-deploy](https://github.com/10up/action-wordpress-plugin-deploy) to commit to SVN `trunk`, create `tags/<version>`, sync `assets/`, and attach the zip to a GitHub release.
 
 The workflow needs two repository secrets (Settings > Secrets and variables > Actions): `SVN_USERNAME` (your WordPress.org username) and `SVN_PASSWORD` (the SVN password set on your WordPress.org profile). They are never stored in the repository.
 
-The first version must be submitted by hand at https://wordpress.org/plugins/developers/add/ by uploading `dist/plainleaf-pdf-embed.zip` (`npm run build`). The deploy workflow can only be used once the plugin is approved and the SVN repository exists.
+The first version must be submitted by hand at https://wordpress.org/plugins/developers/add/ by uploading `dist/zeeblefoon-pdf-embed.zip` (`npm run build`). The deploy workflow can only be used once the plugin is approved and the SVN repository exists.
 
 ## License
 

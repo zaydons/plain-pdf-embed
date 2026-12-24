@@ -50,7 +50,7 @@ def fmt_bytes(n):
 
 def embed(sec):
     """Return (iframe attrs dict, link href, link text) of the embed in a section."""
-    m = re.search(r'<div class="plainleaf-pdf-embed">(.*?)</div>', sec, re.S)
+    m = re.search(r'<div class="zeeblefoon-pdf-embed">(.*?)</div>', sec, re.S)
     if not m:
         return None
     block = m.group(1)
@@ -64,7 +64,7 @@ def embed(sec):
 
 def expect_pdf(sec, case, url, size, width="100%", height="500px", link=True):
     e = embed(sec)
-    check(f"{case}: viewer rendered", e is not None, "no .plainleaf-pdf-embed block")
+    check(f"{case}: viewer rendered", e is not None, "no .zeeblefoon-pdf-embed block")
     if e is None:
         return None
     attrs, href, text, raw = e
@@ -82,7 +82,7 @@ def expect_pdf(sec, case, url, size, width="100%", height="500px", link=True):
     return raw
 
 
-NOTICE = "plainleaf-pdf-embed-notice"
+NOTICE = "zeeblefoon-pdf-embed-notice"
 pdfs = state["pdfs"]
 
 # ---- [plain_pdf] page --------------------------------------------------------
@@ -95,9 +95,9 @@ for who in ("anon", "editor"):
     expect_pdf(s["external"], f"{tag} external URL (no size)", state["external"], 0)
     expect_pdf(s["query"], f"{tag} query string", pdfs[0]["url"] + "?ver=2&x=1", pdfs[0]["size"])
     doc = s["doc"]
-    check(f"{tag} .doc: no viewer", "plainleaf-pdf-embed-frame" not in doc and ".doc#" not in doc)
+    check(f"{tag} .doc: no viewer", "zeeblefoon-pdf-embed-frame" not in doc and ".doc#" not in doc)
     if who == "anon":
-        check(f"{tag} .doc: no visitor output", NOTICE not in doc and "plainleaf-test.doc" not in doc, doc[:300])
+        check(f"{tag} .doc: no visitor output", NOTICE not in doc and "zeeblefoon-test.doc" not in doc, doc[:300])
     else:
         check(f"{tag} .doc: editor notice shown", NOTICE in doc and "Only PDF files are supported" in doc, doc[:300])
 
@@ -107,7 +107,7 @@ for who in ("anon", "editor"):
     s = sections(page)
     tag = f"gview/{who}"
     if mode == "gde":
-        check(f"{tag}: [gview] left to Google Doc Embedder", "docs.google.com/viewer" in page and "plainleaf-pdf-embed-frame" not in page)
+        check(f"{tag}: [gview] left to Google Doc Embedder", "docs.google.com/viewer" in page and "zeeblefoon-pdf-embed-frame" not in page)
         continue
     g1 = expect_pdf(s["g1"], f"{tag} g1", pdfs[0]["url"], pdfs[0]["size"])
     expect_pdf(s["g2_relative"], f"{tag} g2 relative path", state["uploads_url"] + pdfs[1]["relative"], pdfs[1]["size"])
@@ -115,9 +115,9 @@ for who in ("anon", "editor"):
     expect_pdf(s["g4_users"], f"{tag} g4 save=users shows link", pdfs[3]["url"], pdfs[3]["size"])
     expect_pdf(s["g5"], f"{tag} g5 500 x 700px", pdfs[4]["url"], pdfs[4]["size"], "500px", "700px")
     doc = s["doc"]
-    check(f"{tag} .doc: no viewer", "plainleaf-pdf-embed-frame" not in doc)
+    check(f"{tag} .doc: no viewer", "zeeblefoon-pdf-embed-frame" not in doc)
     if who == "anon":
-        check(f"{tag} .doc: no visitor output", NOTICE not in doc and "plainleaf-test.doc" not in doc, doc[:300])
+        check(f"{tag} .doc: no visitor output", NOTICE not in doc and "zeeblefoon-test.doc" not in doc, doc[:300])
     else:
         check(f"{tag} .doc: editor notice shown", NOTICE in doc and "Only PDF files are supported" in doc, doc[:300])
 
@@ -164,7 +164,7 @@ if os.path.exists(adm_path):
     shown = "Google Doc Embedder is still active" in adm
     if mode == "gde":
         check("admin notice shown while GDE is active", shown)
-        check("admin notice is dismissible", re.search(r'notice-warning is-dismissible"><p><strong>Plainleaf PDF Embed:', adm) is not None)
+        check("admin notice is dismissible", re.search(r'notice-warning is-dismissible"><p><strong>Zeeblefoon PDF Embed:', adm) is not None)
     else:
         check("no GDE admin notice while GDE is inactive", not shown)
 

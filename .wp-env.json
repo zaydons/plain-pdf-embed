@@ -2,14 +2,14 @@
   "core": null,
   "phpVersion": "8.3",
   "plugins": [
-    "./build/plainleaf-pdf-embed",
+    "./build/zeeblefoon-pdf-embed",
     "https://downloads.wordpress.org/plugin/classic-editor.zip",
     "https://downloads.wordpress.org/plugin/plugin-check.zip"
   ],
   "mappings": {
     "wp-content/plugins/google-document-embedder": "https://downloads.wordpress.org/plugin/google-document-embedder.2.6.4.zip",
     "wp-content/mu-plugins": "./tests/mu-plugins",
-    "wp-content/plainleaf-tests": "./tests"
+    "wp-content/zeeblefoon-tests": "./tests"
   },
   "config": {
     "WP_DEBUG": true,

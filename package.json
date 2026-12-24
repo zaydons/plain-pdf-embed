@@ -1,8 +1,8 @@
 {
-  "name": "plainleaf-pdf-embed",
+  "name": "zeeblefoon-pdf-embed",
   "version": "1.0.0",
   "private": true,
-  "description": "Development tooling for the Plainleaf PDF Embed WordPress plugin.",
+  "description": "Development tooling for the Zeeblefoon PDF Embed WordPress plugin.",
   "license": "GPL-2.0-or-later",
   "scripts": {
     "build": "bin/build.sh",
@@ -10,7 +10,7 @@
     "env:stop": "wp-env stop",
     "env:destroy": "wp-env destroy",
     "test": "tests/run-tests.sh",
-    "plugin-check": "bin/build.sh && wp-env run cli wp plugin check plainleaf-pdf-embed"
+    "plugin-check": "bin/build.sh && wp-env run cli wp plugin check zeeblefoon-pdf-embed"
   },
   "devDependencies": {
     "@wordpress/env": "^12.4.1"

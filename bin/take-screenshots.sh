@@ -19,13 +19,13 @@ if [ "$RUNTIME" = "php" ]; then
 	TESTS_IN_WP="$ROOT/tests"
 	wp() { php build/wp-cli.phar --allow-root --path="$SITE" "$@"; }
 else
-	TESTS_IN_WP="/var/www/html/wp-content/plainleaf-tests"
+	TESTS_IN_WP="/var/www/html/wp-content/zeeblefoon-tests"
 	wp() { npx wp-env run cli wp "$@" 2>/dev/null; }
 fi
 
 mkdir -p tests/output
 node tests/screenshots/take.mjs pdf tests/output/winter-program-guide.pdf
 wp plugin deactivate google-document-embedder >/dev/null 2>&1 || true
-wp plugin activate plainleaf-pdf-embed classic-editor >/dev/null 2>&1
+wp plugin activate zeeblefoon-pdf-embed classic-editor >/dev/null 2>&1
 wp eval-file "$TESTS_IN_WP/screenshots/setup.php" "$TESTS_IN_WP/output/winter-program-guide.pdf" > tests/output/screenshots.json
 node tests/screenshots/take.mjs shoot tests/output/screenshots.json

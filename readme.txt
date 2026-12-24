@@ -1,4 +1,4 @@
-=== Plainleaf PDF Embed ===
+=== Zeeblefoon PDF Embed ===
 Contributors: zaydons
 Tags: pdf, embed, shortcode, pdf viewer, gview
 Requires at least: 6.4
@@ -12,7 +12,7 @@ Bare-bones PDF embeds with the browser's own PDF viewer. No external services. A
 
 == Description ==
 
-Plainleaf PDF Embed shows a PDF on a page with the PDF viewer built into the visitor's browser, with a download link under it. That is all it does.
+Zeeblefoon PDF Embed shows a PDF on a page with the PDF viewer built into the visitor's browser, with a download link under it. That is all it does.
 
 * **No external services.** PDFs are not sent to Google or anyone else. The plugin makes no remote requests of any kind.
 * **Bare bones.** No settings page, no database tables, no options, no JavaScript, no tracking.
@@ -35,12 +35,12 @@ Example: `[plain_pdf file="https://example.com/files/menu.pdf" width="600px" hei
 
 = Credits =
 
-Plainleaf PDF Embed is a clean rewrite, not a fork. It keeps compatibility with Google Doc Embedder 2.6.4 by Kevin Davis and Dan Lester, whose work made embedding documents in WordPress easy for many years.
+Zeeblefoon PDF Embed is a clean rewrite, not a fork. It keeps compatibility with Google Doc Embedder 2.6.4 by Kevin Davis and Dan Lester, whose work made embedding documents in WordPress easy for many years.
 
 == Installation ==
 
-1. If Google Doc Embedder is installed, deactivate it first. While it is active it keeps handling `[gview]`, and Plainleaf PDF Embed shows a notice reminding you.
-2. In your WordPress admin go to Plugins > Add New, search for "Plainleaf PDF Embed", then install and activate it. Or upload the `plainleaf-pdf-embed` folder to `/wp-content/plugins/` and activate it on the Plugins screen.
+1. If Google Doc Embedder is installed, deactivate it first. While it is active it keeps handling `[gview]`, and Zeeblefoon PDF Embed shows a notice reminding you.
+2. In your WordPress admin go to Plugins > Add New, search for "Zeeblefoon PDF Embed", then install and activate it. Or upload the `zeeblefoon-pdf-embed` folder to `/wp-content/plugins/` and activate it on the Plugins screen.
 3. Check a few pages that use `[gview]` or `[plain_pdf]`. There is nothing to configure.
 
 == Frequently Asked Questions ==
@@ -65,11 +65,11 @@ To fix one, either replace the shortcode with a normal link to the file (in the 
 
 = I am migrating from Google Doc Embedder. What do I need to do? =
 
-Deactivate Google Doc Embedder, then activate Plainleaf PDF Embed. Existing `[gview file="...pdf"]` shortcodes are handled by Plainleaf PDF Embed from then on. You do not need to edit your content, and you can delete Google Doc Embedder once you are happy.
+Deactivate Google Doc Embedder, then activate Zeeblefoon PDF Embed. Existing `[gview file="...pdf"]` shortcodes are handled by Zeeblefoon PDF Embed from then on. You do not need to edit your content, and you can delete Google Doc Embedder once you are happy.
 
 For `[gview]`, the `file`, `width`, `height` and `save` attributes work as before. `profile` is accepted and ignored. `save="0"` hides the download link; any other value, including GDE's `users` and `all`, shows it to everyone. Relative file paths are resolved against your uploads folder, as in GDE.
 
-New content can use `[gview]` or `[plain_pdf]`; they produce the same output. If Google Doc Embedder is still active, it keeps `[gview]` and Plainleaf PDF Embed only handles `[plain_pdf]`.
+New content can use `[gview]` or `[plain_pdf]`; they produce the same output. If Google Doc Embedder is still active, it keeps `[gview]` and Zeeblefoon PDF Embed only handles `[plain_pdf]`.
 
 = Does it work with the block editor and the Classic Editor? =
 
