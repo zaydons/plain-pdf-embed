@@ -1,19 +1,17 @@
-# Compatibility and freshness. Runs every Monday, on demand, and when the
-# plugin or its tests change on main.
+# Compatibility and freshness. Runs on demand and when the plugin or its tests
+# change on main. The weekly run (bin/weekly-check.sh) happens outside GitHub
+# Actions, as a scheduled task, because GitHub pauses scheduled workflows in
+# quiet repositories; it also keeps the "maintenance" issue up to date.
 #
 #   tests:    the full end-to-end suite (tests/run-tests.sh: 415 checks, three
 #             passes) on the oldest supported WordPress, the newest release
 #             and the nightly build, across the supported PHP range.
 #   versions: bin/check-versions.py, which compares readme.txt and the CI
 #             matrices with the newest WordPress and PHP releases and with the
-#             WordPress.org listing. Anything out of date opens (or updates) one
-#             issue labelled "maintenance"; the issue closes itself once
-#             everything is current again.
+#             WordPress.org listing, shown in the run summary.
 name: Compatibility
 
 on:
-  schedule:
-    - cron: '41 6 * * 1'
   workflow_dispatch:
   push:
     branches: [main]
@@ -99,42 +97,14 @@ jobs:
   versions:
     name: Versions up to date
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write
     steps:
       - uses: actions/checkout@v4
 
       - name: Check WordPress, PHP and the WordPress.org listing
-        id: check
         run: |
           set +e
           python3 bin/check-versions.py report.md
-          echo "status=$?" >> "$GITHUB_OUTPUT"
+          status=$?
           cat report.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Open, update or close the maintenance issue
-        if: github.event_name != 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STATUS: ${{ steps.check.outputs.status }}
-        run: |
-          TITLE="Maintenance: versions out of date"
-          gh label create maintenance --color 0f4c5c --description "Kept current by the Compatibility workflow" 2>/dev/null || true
-          NUMBER=$(gh issue list --label maintenance --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
-          RUN="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          printf '\n_From the Compatibility workflow: %s_\n' "$RUN" >> report.md
-          case "$STATUS" in
-            1)
-              if [ -n "$NUMBER" ]; then
-                gh issue edit "$NUMBER" --body-file report.md
-              else
-                gh issue create --title "$TITLE" --label maintenance --body-file report.md
-              fi ;;
-            0)
-              if [ -n "$NUMBER" ]; then
-                gh issue close "$NUMBER" --comment "Everything is current again. $RUN"
-              fi ;;
-            *)
-              echo "::warning::Version sources could not be reached; leaving the issue as it is." ;;
-          esac
+          if [ "$status" = 1 ]; then echo "::warning::Something is behind; see the run summary."; fi
+          if [ "$status" -gt 1 ]; then exit "$status"; fi

@@ -27,11 +27,13 @@ Zeeblefoon PDF Embed is a clean rewrite. Compatibility follows GDE 2.6.4 by Kevi
 | `tests/` | End-to-end tests against a local wp-env site |
 | `.github/workflows/ci.yml` | `php -l` on PHP 8.1–8.6, PHPCS, and a build artifact |
 | `.github/workflows/security.yml` | Security scans: Psalm taint analysis, Plugin Check, newest PHPCS rules |
-| `.github/workflows/compat.yml` | Weekly test suite on old, current and nightly WordPress, and the version check |
+| `.github/workflows/compat.yml` | Test suite on old, current and nightly WordPress, and the version check |
 | `.github/workflows/deploy.yml` | Deploys release tags to WordPress.org SVN |
 | `.github/workflows/readme-update.yml` | Pushes readme and artwork changes to WordPress.org without a release |
 | `.github/dependabot.yml` | Weekly update pull requests for actions and development tools |
 | `bin/check-versions.py` | Reports what is behind the newest WordPress and PHP releases |
+| `bin/weekly-check.sh` | The weekly security and compatibility check |
+| `bin/update-maintenance-issue.sh` | Opens, updates or closes the `maintenance` issue from a weekly report |
 | `psalm.xml`, `tools/psalm/` | Psalm taint analysis config and its own Composer install (needs PHP 8.4) |
 | `SECURITY.md` | How to report a vulnerability |
 
@@ -95,22 +97,39 @@ bin/check-versions.py
 
 ## Automation
 
-GitHub Actions keep the plugin checked without anyone having to remember to:
+Checks on every change run in GitHub Actions. The weekly check runs outside GitHub Actions, because GitHub pauses scheduled workflows in repositories without recent commits.
 
-| When | Workflow | What it does |
+| When | Where | What it does |
 | --- | --- | --- |
-| Every push and pull request | CI | `php -l` on PHP 8.1–8.6, PHPCS, build the zip |
-| Pushes to `main`, pull requests, Mondays | Security | Psalm taint analysis (results also in the **Security** tab under Code scanning), Plugin Check on the shipped files against WordPress latest and trunk, PHPCS with the newest WordPress Coding Standards |
-| Mondays, on demand, plugin or test changes on `main` | Compatibility | The full test suite on the oldest supported WordPress (newest release of the `Requires at least` branch) with PHP 8.1, the newest WordPress with PHP 8.1, 8.3 and 8.6, and the WordPress nightly build. Then `bin/check-versions.py` |
-| Mondays | Dependabot | Pull requests for newer GitHub Actions, Composer and npm development tools |
-| Release tags | Deploy to WordPress.org | See the release process below |
-| By hand | Update readme on WordPress.org | Pushes `readme.txt` and `assets/` changes live without a release |
+| Every push and pull request | CI workflow | `php -l` on PHP 8.1–8.6, PHPCS, build the zip |
+| Pushes to `main`, pull requests, on demand | Security workflow | Psalm taint analysis (results also in the **Security** tab under Code scanning), Plugin Check on the shipped files against WordPress latest and trunk, PHPCS with the newest WordPress Coding Standards |
+| Plugin or test changes on `main`, on demand | Compatibility workflow | The full test suite on the oldest supported WordPress with PHP 8.1, the newest WordPress with PHP 8.1, 8.3 and 8.6, and the WordPress nightly build, then `bin/check-versions.py` |
+| Every Monday | Claude scheduled task | `bin/weekly-check.sh` (below), then `bin/update-maintenance-issue.sh` |
+| Every week | Dependabot | Pull requests for newer GitHub Actions, Composer and npm development tools |
+| Release tags | Deploy workflow | See the release process below |
+| By hand | Update readme on WordPress.org workflow | Pushes `readme.txt` and `assets/` changes live without a release |
 
-Results against WordPress trunk and nightly are early warnings: they show as failed jobs but do not fail the run.
+Results against WordPress trunk and nightly are early warnings: they never count as a failed check.
 
-When the version check finds something behind (a new WordPress release past `Tested up to`, a PHP release missing from the CI matrices, or a readme or release not yet live on WordPress.org), it opens one issue labelled `maintenance` that says what to do, updates it each week, and closes it once everything is current. GitHub also emails the repository owner when a scheduled workflow fails.
+### Weekly check
 
-To respond to a new WordPress release: check that the latest Compatibility run passed, set `Tested up to` in `readme.txt` to the new version, push to `main`, then run **Update readme on WordPress.org** from the Actions tab. That workflow refuses to run if `Stable tag` is not the version already live, and the 10up action it uses stops if anything other than the readme and artwork changed since the last release.
+`bin/weekly-check.sh` runs everything in one go and writes `build/weekly-report.md`:
+
+1. `bin/check-versions.py`: a WordPress release past `Tested up to`, a PHP release missing from the CI matrices, or a readme or release not yet live on WordPress.org.
+2. PHPCS with the newest WordPress Coding Standards release, installed in `build/latest-wpcs/` so the locked version is left alone.
+3. Psalm taint analysis (in the `php:8.4-cli` Docker image when the local PHP is too old for Psalm).
+4. The full test suite on the WordPress nightly build with the newest PHP release, on the oldest supported WordPress (newest release of the `Requires at least` branch) with PHP 8.1, and on the newest WordPress with the local PHP.
+5. Plugin Check, updated to its newest version, on the newest WordPress.
+
+It needs the same tools as the tests plus a running Docker daemon. It exits 0 when everything passed, 1 when something needs attention, and 2 when a check failed:
+
+```bash
+bin/weekly-check.sh
+```
+
+`bin/update-maintenance-issue.sh <pass|attention|fail> build/weekly-report.md` then keeps one GitHub issue labelled `maintenance` in step: it opens or updates the issue while something needs attention and closes it once everything passes.
+
+To respond to a new WordPress release: check the weekly report shows the test suite passing on it, set `Tested up to` in `readme.txt` to the new version, push to `main`, then run **Update readme on WordPress.org** from the Actions tab. That workflow refuses to run if `Stable tag` is not the version already live, and the 10up action it uses stops if anything other than the readme and artwork changed since the last release.
 
 ## Running the tests
 
@@ -155,7 +174,7 @@ WP_ENV_CORE=https://wordpress.org/wordpress-6.4.15.zip PHP_VERSION_UNDER_TEST=8.
 ## Release process
 
 1. If you changed the artwork, edit `assets-src/banner.svg` or `assets-src/icon.svg` and run `node bin/render-assets.mjs` to rebuild `banner-772x250.png`, `banner-1544x500.png`, `icon-128x128.png` and `icon-256x256.png`. It needs Playwright with Chromium and the Inter and JetBrains Mono fonts. The deploy workflow refuses to run if any of the original placeholder images come back. To update the directory screenshots (`assets/screenshot-1.png` to `-3.png`, captioned in the `== Screenshots ==` section of `readme.txt`), run `bin/take-screenshots.sh` (or `WP_ENV_RUNTIME=php bin/take-screenshots.sh`). It builds a sample PDF, creates demo pages in the local wp-env site, and captures them with Chromium's built-in PDF viewer.
-2. Bump the version in three places: the `Version:` header and `ZEEBLEFOON_VERSION` in `zeeblefoon-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out (the Compatibility workflow opens a `maintenance` issue when it is).
+2. Bump the version in three places: the `Version:` header and `ZEEBLEFOON_VERSION` in `zeeblefoon-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out (the weekly check opens a `maintenance` issue when it is).
 3. Run `vendor/bin/phpcs`, `npm test` and `npm run plugin-check`.
 4. Merge to `main`, then tag the release with the bare version number: on GitHub, **Releases > Draft a new release** with a new tag such as `1.2.3` on `main`, or from a terminal as below. The deploy workflow only runs for tags like `1.2.3`.
 

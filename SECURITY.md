@@ -15,4 +15,4 @@ Include the plugin version, the steps or shortcode that trigger the problem, and
 
 ## How the plugin is checked
 
-Every change and every Monday, GitHub Actions run Psalm taint analysis, WordPress Plugin Check and the WordPress Coding Standards security sniffs, and the end-to-end tests on the supported WordPress and PHP versions. See `.github/workflows/`.
+On every change (GitHub Actions, see `.github/workflows/`) and again every Monday (`bin/weekly-check.sh`), the plugin goes through Psalm taint analysis, WordPress Plugin Check, the WordPress Coding Standards security sniffs, and the end-to-end tests on the supported WordPress and PHP versions.

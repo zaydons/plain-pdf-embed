@@ -1,5 +1,6 @@
-# Security scans. Runs on every push to main and pull request, and every
-# Monday so that newly added rules and checks are applied to unchanged code.
+# Security scans. Runs on every push to main and pull request, and on demand.
+# The weekly run (bin/weekly-check.sh) happens outside GitHub Actions, as a
+# scheduled task, because GitHub pauses scheduled workflows in quiet repositories.
 #
 #   1. Psalm taint analysis: follows request input to HTML output, SQL, shell
 #      commands, file paths and redirects. Findings also go to the repository's
@@ -15,8 +16,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '17 6 * * 1'
   workflow_dispatch:
 
 permissions:
