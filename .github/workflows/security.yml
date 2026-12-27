@@ -29,7 +29,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -42,7 +42,7 @@ jobs:
         run: tools/psalm/vendor/bin/psalm --no-cache --no-progress --taint-analysis --output-format=github --report=psalm.sarif
       - name: Upload results to the Security tab
         if: always() && hashFiles('psalm.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: psalm.sarif
           category: psalm-taint
@@ -58,7 +58,7 @@ jobs:
     # not a broken release.
     continue-on-error: ${{ matrix.wp == 'trunk' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the plugin as it ships
         run: bin/build.sh
       - uses: wordpress/plugin-check-action@v1
@@ -71,7 +71,7 @@ jobs:
     name: PHPCS (newest WordPress Coding Standards)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
