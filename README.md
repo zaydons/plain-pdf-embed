@@ -6,7 +6,16 @@ A bare-bones WordPress plugin that shows PDFs with the browser's built-in viewer
 - PDF only. Any other file type renders nothing for visitors and a short notice for editors.
 - No settings, options, database tables, JavaScript, tracking or remote requests.
 - Classic Editor: adding a PDF from the Media Library inserts `[plain_pdf file="…"]`.
-- PHP 8.1–8.5, WordPress 6.4 and later.
+- PHP 8.1–8.6, WordPress 6.4 and later.
+
+## Download
+
+- **WordPress.org plugin page:** https://wordpress.org/plugins/zeeblefoon-pdf-embed/ (or in WordPress: **Plugins > Add New**, search for "Zeeblefoon")
+- **Latest release zip:** https://downloads.wordpress.org/plugin/zeeblefoon-pdf-embed.zip
+- **WordPress.org SVN repository:** https://plugins.svn.wordpress.org/zeeblefoon-pdf-embed/ (`trunk/`, release `tags/`, and the directory `assets/`)
+- **GitHub releases:** https://github.com/zaydons/pdf-embedder/releases
+
+Releases are published to SVN from this repository by the deploy workflow (see [Release process](#release-process)); do not commit to SVN by hand.
 
 The user-facing documentation is [`readme.txt`](readme.txt), which is the WordPress.org directory page.
 
