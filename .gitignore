@@ -7,3 +7,5 @@
 /tests/output/
 /tools/*/vendor/
 __pycache__/
+/tools/*/build/
+/psalm.sarif
