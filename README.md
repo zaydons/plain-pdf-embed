@@ -1,5 +1,9 @@
 # Zeeblefoon PDF Embed
 
+[![Version](https://img.shields.io/wordpress/plugin/v/zeeblefoon-pdf-embed?label=version)](https://wordpress.org/plugins/zeeblefoon-pdf-embed/)
+[![Tested up to](https://img.shields.io/wordpress/plugin/tested/zeeblefoon-pdf-embed?label=WordPress)](https://wordpress.org/plugins/zeeblefoon-pdf-embed/)
+[![Active installs](https://img.shields.io/wordpress/plugin/installs/zeeblefoon-pdf-embed?label=active%20installs)](https://wordpress.org/plugins/zeeblefoon-pdf-embed/advanced/)
+
 A bare-bones WordPress plugin that shows PDFs with the browser's built-in viewer, with a download link under them. It is also a drop-in replacement for the abandoned [Google Doc Embedder](https://wordpress.org/plugins/google-document-embedder/) (GDE) 2.6.4 for PDF files. Existing `[gview]` shortcodes keep working, without Google's viewer.
 
 - `[plain_pdf file="…" width="100%" height="500px" save="1"]`, plus `[gview]` as an alias.
