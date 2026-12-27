@@ -19,7 +19,9 @@ FAILED=0
 wpenv() { npx wp-env "$@" --runtime="$RUNTIME"; }
 
 if [ "$RUNTIME" = "php" ]; then
-	[ -f build/wp-cli.phar ] || curl -sSLo build/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+	# build/ does not exist yet in a fresh clone (bin/build.sh runs below).
+	mkdir -p build
+	[ -f build/wp-cli.phar ] || curl -fsSLo build/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar || { echo "Could not download WP-CLI" >&2; exit 1; }
 	SITE=""
 	TESTS_IN_WP="$ROOT/tests"
 	wp() { php build/wp-cli.phar --allow-root --path="$SITE" "$@"; }
