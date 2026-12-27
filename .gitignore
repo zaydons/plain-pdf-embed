@@ -5,3 +5,5 @@
 /.wp-env.override.json
 .DS_Store
 /tests/output/
+/tools/*/vendor/
+__pycache__/

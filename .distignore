@@ -23,3 +23,6 @@
 /phpcs.xml.dist
 /README.md
 /.DS_Store
+/tools
+/SECURITY.md
+/psalm.xml

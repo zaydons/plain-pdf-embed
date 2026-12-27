@@ -1,0 +1,17 @@
+{
+	"name": "zaydons/zeeblefoon-pdf-embed-psalm",
+	"description": "Psalm taint analysis (security scan) for Zeeblefoon PDF Embed. Kept apart from the main composer.json because Psalm needs PHP 8.4.",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"vimeo/psalm": "^6.5",
+		"humanmade/psalm-plugin-wordpress": "^3.1"
+	},
+	"config": {
+		"platform": {
+			"php": "8.4.0"
+		},
+		"allow-plugins": {
+			"composer/package-versions-deprecated": true
+		}
+	}
+}

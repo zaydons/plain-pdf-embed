@@ -25,8 +25,15 @@ Zeeblefoon PDF Embed is a clean rewrite. Compatibility follows GDE 2.6.4 by Kevi
 | `.distignore` | Files left out of the release zip and the SVN deploy |
 | `bin/build.sh` | Builds `build/zeeblefoon-pdf-embed/` and `dist/zeeblefoon-pdf-embed.zip` |
 | `tests/` | End-to-end tests against a local wp-env site |
-| `.github/workflows/ci.yml` | `php -l` on PHP 8.1–8.5, PHPCS, and a build artifact |
-| `.github/workflows/deploy.yml` | Deploys tags to WordPress.org SVN |
+| `.github/workflows/ci.yml` | `php -l` on PHP 8.1–8.6, PHPCS, and a build artifact |
+| `.github/workflows/security.yml` | Security scans: Psalm taint analysis, Plugin Check, newest PHPCS rules |
+| `.github/workflows/compat.yml` | Weekly test suite on old, current and nightly WordPress, and the version check |
+| `.github/workflows/deploy.yml` | Deploys release tags to WordPress.org SVN |
+| `.github/workflows/readme-update.yml` | Pushes readme and artwork changes to WordPress.org without a release |
+| `.github/dependabot.yml` | Weekly update pull requests for actions and development tools |
+| `bin/check-versions.py` | Reports what is behind the newest WordPress and PHP releases |
+| `psalm.xml`, `tools/psalm/` | Psalm taint analysis config and its own Composer install (needs PHP 8.4) |
+| `SECURITY.md` | How to report a vulnerability |
 
 ## Development setup
 
@@ -69,6 +76,41 @@ Plugin Check, on the built plugin in the running wp-env site:
 ```bash
 npm run plugin-check
 ```
+
+Security scan (Psalm taint analysis, which needs PHP 8.4 or newer; run `composer install` first):
+
+```bash
+composer install -d tools/psalm
+```
+
+```bash
+tools/psalm/vendor/bin/psalm --taint-analysis
+```
+
+What is out of date compared with the newest WordPress and PHP releases and the WordPress.org listing:
+
+```bash
+bin/check-versions.py
+```
+
+## Automation
+
+GitHub Actions keep the plugin checked without anyone having to remember to:
+
+| When | Workflow | What it does |
+| --- | --- | --- |
+| Every push and pull request | CI | `php -l` on PHP 8.1–8.6, PHPCS, build the zip |
+| Pushes to `main`, pull requests, Mondays | Security | Psalm taint analysis (results also in the **Security** tab under Code scanning), Plugin Check on the shipped files against WordPress latest and trunk, PHPCS with the newest WordPress Coding Standards |
+| Mondays, on demand, plugin or test changes on `main` | Compatibility | The full test suite on the oldest supported WordPress (newest release of the `Requires at least` branch) with PHP 8.1, the newest WordPress with PHP 8.1, 8.3 and 8.6, and the WordPress nightly build. Then `bin/check-versions.py` |
+| Mondays | Dependabot | Pull requests for newer GitHub Actions, Composer and npm development tools |
+| Release tags | Deploy to WordPress.org | See the release process below |
+| By hand | Update readme on WordPress.org | Pushes `readme.txt` and `assets/` changes live without a release |
+
+Results against WordPress trunk and nightly are early warnings: they show as failed jobs but do not fail the run.
+
+When the version check finds something behind (a new WordPress release past `Tested up to`, a PHP release missing from the CI matrices, or a readme or release not yet live on WordPress.org), it opens one issue labelled `maintenance` that says what to do, updates it each week, and closes it once everything is current. GitHub also emails the repository owner when a scheduled workflow fails.
+
+To respond to a new WordPress release: check that the latest Compatibility run passed, set `Tested up to` in `readme.txt` to the new version, push to `main`, then run **Update readme on WordPress.org** from the Actions tab. That workflow refuses to run if `Stable tag` is not the version already live, and the 10up action it uses stops if anything other than the readme and artwork changed since the last release.
 
 ## Running the tests
 
@@ -113,9 +155,9 @@ WP_ENV_CORE=https://wordpress.org/wordpress-6.4.15.zip PHP_VERSION_UNDER_TEST=8.
 ## Release process
 
 1. If you changed the artwork, edit `assets-src/banner.svg` or `assets-src/icon.svg` and run `node bin/render-assets.mjs` to rebuild `banner-772x250.png`, `banner-1544x500.png`, `icon-128x128.png` and `icon-256x256.png`. It needs Playwright with Chromium and the Inter and JetBrains Mono fonts. The deploy workflow refuses to run if any of the original placeholder images come back. To update the directory screenshots (`assets/screenshot-1.png` to `-3.png`, captioned in the `== Screenshots ==` section of `readme.txt`), run `bin/take-screenshots.sh` (or `WP_ENV_RUNTIME=php bin/take-screenshots.sh`). It builds a sample PDF, creates demo pages in the local wp-env site, and captures them with Chromium's built-in PDF viewer.
-2. Bump the version in three places: the `Version:` header and `ZEEBLEFOON_VERSION` in `zeeblefoon-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out.
+2. Bump the version in three places: the `Version:` header and `ZEEBLEFOON_VERSION` in `zeeblefoon-pdf-embed.php`, and `Stable tag:` in `readme.txt`. Add a `== Changelog ==` entry and an `== Upgrade Notice ==` if useful. Update `Tested up to:` when a new WordPress major version is out (the Compatibility workflow opens a `maintenance` issue when it is).
 3. Run `vendor/bin/phpcs`, `npm test` and `npm run plugin-check`.
-4. Merge to `main`, then tag the release with the bare version number. The deploy workflow only runs for tags like `1.2.3`.
+4. Merge to `main`, then tag the release with the bare version number: on GitHub, **Releases > Draft a new release** with a new tag such as `1.2.3` on `main`, or from a terminal as below. The deploy workflow only runs for tags like `1.2.3`.
 
 ```bash
 git tag 1.0.0

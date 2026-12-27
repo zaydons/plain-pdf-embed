@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+	Taint analysis only: follows data from request input ($_GET, $_POST,
+	$_COOKIE, $_SERVER, ...) to HTML output, SQL, shell commands, file paths and
+	redirects, using WordPress's escaping and sanitizing functions as cleaners.
+
+	Run: composer install -d tools/psalm
+	     tools/psalm/vendor/bin/psalm (add the taint-analysis option)
+-->
+<psalm
+	errorLevel="1"
+	findUnusedCode="false"
+	findUnusedBaselineEntry="false"
+	phpVersion="8.1"
+>
+	<projectFiles>
+		<file name="zeeblefoon-pdf-embed.php"/>
+	</projectFiles>
+	<plugins>
+		<pluginClass class="PsalmWordPress\Plugin"/>
+	</plugins>
+</psalm>

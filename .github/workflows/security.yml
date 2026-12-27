@@ -1,0 +1,85 @@
+# Security scans. Runs on every push to main and pull request, and every
+# Monday so that newly added rules and checks are applied to unchanged code.
+#
+#   1. Psalm taint analysis: follows request input to HTML output, SQL, shell
+#      commands, file paths and redirects. Findings also go to the repository's
+#      Security tab (Code scanning).
+#   2. WordPress Plugin Check (the same tool WordPress.org reviewers use), all
+#      categories, including security, on the plugin as it ships.
+#   3. PHPCS with the newest WordPress Coding Standards release (not the
+#      locked version), so new security sniffs apply without waiting for a
+#      Dependabot update.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  psalm-taint:
+    name: Psalm taint analysis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+      # Psalm needs a Composer autoloader at the project root.
+      - run: composer install --no-interaction --no-progress
+      - run: composer install --no-interaction --no-progress -d tools/psalm
+      - name: Taint analysis
+        run: tools/psalm/vendor/bin/psalm --no-cache --no-progress --taint-analysis --output-format=github --report=psalm.sarif
+      - name: Upload results to the Security tab
+        if: always() && hashFiles('psalm.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: psalm.sarif
+          category: psalm-taint
+
+  plugin-check:
+    name: Plugin Check (WordPress ${{ matrix.wp }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        wp: ['latest', 'trunk']
+    # A failure against WordPress's development version is an early warning,
+    # not a broken release.
+    continue-on-error: ${{ matrix.wp == 'trunk' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the plugin as it ships
+        run: bin/build.sh
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./build/zeeblefoon-pdf-embed
+          wp-version: ${{ matrix.wp }}
+          include-experimental: true
+
+  phpcs-latest:
+    name: PHPCS (newest WordPress Coding Standards)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer
+      - name: Install the newest allowed versions
+        run: composer update --no-interaction --no-progress
+      # The WordPress ruleset includes the WordPress.Security and WordPress.DB sniffs.
+      - name: WordPress Coding Standards, including the security sniffs
+        run: vendor/bin/phpcs

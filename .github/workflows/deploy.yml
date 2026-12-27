@@ -16,6 +16,11 @@ on:
 permissions:
   contents: write
 
+# One WordPress.org SVN upload at a time (shared with the readme workflow).
+concurrency:
+  group: wordpress-org-svn
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Deploy tag to WordPress.org
@@ -42,7 +47,7 @@ jobs:
             echo "::error::assets/ still holds the placeholder banner and icon images. Add real artwork first."
             exit 1
           fi
-          if (cd assets && sha256sum -c ../.github/placeholder-assets.sha256 2>/dev/null | grep -q ': OK$'); then
+          if grep -q ': OK$' < <(cd assets && sha256sum -c ../.github/placeholder-assets.sha256 2>/dev/null); then
             echo "::error::Some files in assets/ are still placeholders. Replace them, or delete them."
             exit 1
           fi

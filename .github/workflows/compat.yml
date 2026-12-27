@@ -1,0 +1,140 @@
+# Compatibility and freshness. Runs every Monday, on demand, and when the
+# plugin or its tests change on main.
+#
+#   tests:    the full end-to-end suite (tests/run-tests.sh: 415 checks, three
+#             passes) on the oldest supported WordPress, the newest release
+#             and the nightly build, across the supported PHP range.
+#   versions: bin/check-versions.py, which compares readme.txt and the CI
+#             matrices with the newest WordPress and PHP releases and with the
+#             WordPress.org listing. Anything out of date opens (or updates) one
+#             issue labelled "maintenance"; the issue closes itself once
+#             everything is current again.
+name: Compatibility
+
+on:
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'zeeblefoon-pdf-embed.php'
+      - 'readme.txt'
+      - 'tests/**'
+      - '.wp-env.json'
+      - 'package-lock.json'
+      - '.github/workflows/compat.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: WordPress ${{ matrix.wp }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { wp: 'minimum', php: '8.1' }
+          - { wp: 'latest', php: '8.1' }
+          - { wp: 'latest', php: '8.3' }
+          - { wp: 'latest', php: '8.6' }
+          - { wp: 'nightly', php: '8.6' }
+    # The nightly build is an early warning, not a broken release.
+    continue-on-error: ${{ matrix.wp == 'nightly' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: curl, mbstring, pdo_sqlite, sqlite3, zip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install wp-env and a browser for the media-insert tests
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Choose the WordPress build
+        run: |
+          case "${{ matrix.wp }}" in
+            latest)
+              ;;
+            nightly)
+              echo "WP_ENV_CORE=https://wordpress.org/nightly-builds/wordpress-latest.zip" >> "$GITHUB_ENV" ;;
+            minimum)
+              # Newest release of the branch named in "Requires at least".
+              MIN=$(sed -n 's/^Requires at least: *//p' readme.txt | tr -d '[:space:]')
+              FULL=$(curl -fsS https://api.wordpress.org/core/stable-check/1.0/ | python3 -c "
+          import json, sys
+          v = sys.argv[1]
+          releases = [k for k in json.load(sys.stdin) if k == v or k.startswith(v + '.')]
+          print(max(releases, key=lambda s: tuple(int(p) for p in s.split('.'))))" "$MIN")
+              echo "Minimum supported WordPress: $FULL"
+              echo "WP_ENV_CORE=https://wordpress.org/wordpress-$FULL.zip" >> "$GITHUB_ENV" ;;
+          esac
+
+      - name: Run the test suite
+        env:
+          WP_ENV_RUNTIME: php
+        run: tests/run-tests.sh
+
+      - name: Keep the fetched pages and logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output-wp-${{ matrix.wp }}-php-${{ matrix.php }}
+          path: tests/output/
+          retention-days: 14
+
+  versions:
+    name: Versions up to date
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check WordPress, PHP and the WordPress.org listing
+        id: check
+        run: |
+          set +e
+          python3 bin/check-versions.py report.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open, update or close the maintenance issue
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.check.outputs.status }}
+        run: |
+          TITLE="Maintenance: versions out of date"
+          gh label create maintenance --color 0f4c5c --description "Kept current by the Compatibility workflow" 2>/dev/null || true
+          NUMBER=$(gh issue list --label maintenance --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          RUN="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          printf '\n_From the Compatibility workflow: %s_\n' "$RUN" >> report.md
+          case "$STATUS" in
+            1)
+              if [ -n "$NUMBER" ]; then
+                gh issue edit "$NUMBER" --body-file report.md
+              else
+                gh issue create --title "$TITLE" --label maintenance --body-file report.md
+              fi ;;
+            0)
+              if [ -n "$NUMBER" ]; then
+                gh issue close "$NUMBER" --comment "Everything is current again. $RUN"
+              fi ;;
+            *)
+              echo "::warning::Version sources could not be reached; leaving the issue as it is." ;;
+          esac

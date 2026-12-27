@@ -18,5 +18,5 @@ done
 exec docker run --rm "${NAME[@]}" -i --network host --init \
 	-u "$(id -u):$(id -g)" \
 	-v "$HOME:$HOME" -v "$ROOT:$ROOT" -w "$PWD" \
-	-e HOME="$HOME" \
+	-e HOME="$HOME" -e PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}" \
 	"php:${PHP_VERSION_UNDER_TEST:-8.5}-cli" php -d memory_limit=512M "$@"

@@ -1,0 +1,39 @@
+# Weekly pull requests for outdated or vulnerable tooling. The plugin itself
+# has no third-party code; these are the CI actions and the development tools.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      coding-standards:
+        patterns: ['*']
+
+  - package-ecosystem: composer
+    directory: /tools/psalm
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      psalm:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      wp-env:
+        patterns: ['*']
